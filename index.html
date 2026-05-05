@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Master Your Destiny</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<audio id="clickSound" src="click.mp3" preload="auto"></audio>
+
+<div class="phone">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>●●●●  WiFi  🔋</span>
+  </div>
+
+  <div class="screen">
+    <div class="stars-bg"></div>
+
+    <!-- ROADMAP VIEW -->
+    <div class="view" id="rm-view">
+      <div class="rm-header fu">
+        <div class="rm-tag">May – July 2026</div>
+        <div class="rm-title">Master Your<br>Destiny</div>
+        <div class="rm-sub">Scroll down · Tap a date to explore</div>
+      </div>
+
+      <div class="legend fu2">
+        <div class="lpill"><div class="ldot" style="background:#ff6b9d"></div>Module</div>
+        <div class="lpill"><div class="ldot" style="background:#ffd166"></div>Bonus</div>
+        <div class="lpill"><div class="ldot" style="background:#06d6a0"></div>Coaching</div>
+        <div class="lpill"><div class="ldot" style="background:#74b9ff"></div>Q&amp;A</div>
+        <div class="lpill"><div class="ldot" style="background:#a78bfa"></div>Reflection</div>
+      </div>
+
+      <div class="rm-canvas-wrap fu3">
+        <div class="rm-canvas" id="rmCanvas">
+          <svg class="rm-svg" viewBox="0 0 360 3200" id="rmSvg">
+            <path class="r-road" id="roadPath"/>
+            <path class="r-dash" id="dashPath"/>
+          </svg>
+          <div id="milestones"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div class="view hidden" id="dt-view">
+      <div class="stars-bg"></div>
+      <div class="dt-topbar">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <div class="topbar-title" id="dtTopTitle"></div>
+      </div>
+      <div class="dt-hero fu" id="dtHero"></div>
+      <div id="dtBody"></div>
+      <div style="height:30px"></div>
+    </div>
+  </div>
+
+  <div class="home-bar"><div class="home-indicator"></div></div>
+</div>
+
+<script>
+// ── MILESTONES from calendars ──────────────────────────────
+const MILESTONES = [
+  // MAY 2026
+  {
+    date:"May 1", label:"May 1", monthLabel:"May 2026", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-1", sub:"Foundations",
+    activities:[
+      {icon:"📖", title:"Module-1: Foundations", desc:"Core principles that set the stage for everything ahead.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-1"}]
+  },
+  {
+    date:"May 2", label:"May 2", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-1", sub:"Exclusive Content",
+    activities:[
+      {icon:"🎁", title:"Bonus-1: Mindset Mastery", desc:"Exclusive bonus content uploaded to Tagmango Portal.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-1"}]
+  },
+  {
+    date:"May 3", label:"May 3", type:"coaching", color:"#06d6a0", icon:"🎙️",
+    title:"Coaching Call (Eve)", sub:"Group Coaching",
+    activities:[
+      {icon:"🎙️", title:"Coaching Call – Evening", desc:"Live group coaching session. Bring your wins and challenges.", time:"7:00 – 9:00 PM"},
+    ],
+    info:[{icon:"📞", title:"Coaching Calls", desc:"All 6 coaching calls on Sunday 9AM–11AM or 7PM–9PM as per schedule."}]
+  },
+  {
+    date:"May 5", label:"May 5", type:"qa", color:"#74b9ff", icon:"❓",
+    title:"Q&A -1", sub:"Live Q&A",
+    activities:[
+      {icon:"❓", title:"Q&A Session-1", desc:"Open Q&A with the coaching team. Submit questions in advance.", time:"Weekday – scheduled time"},
+    ],
+    info:[{icon:"📞", title:"Q&A Sessions", desc:"Totally 6 Q&A sessions scheduled (2 per month on Weekday)."}]
+  },
+  {
+    date:"May 6", label:"May 6", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-1", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-1", desc:"Reflect on your wins, insights, and areas to improve this week.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"May 8", label:"May 8", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-2", sub:"Deep Dive",
+    activities:[
+      {icon:"📖", title:"Module-2: Deep Dive", desc:"Advanced strategies for sustainable change.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-2"}]
+  },
+  {
+    date:"May 9", label:"May 9", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-2", sub:"Exclusive Content",
+    activities:[
+      {icon:"🎁", title:"Bonus-2: Productivity Hacks", desc:"Framework to accomplish more with less effort.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-2"}]
+  },
+  {
+    date:"May 13", label:"May 13", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-2", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-2", desc:"Mid-month reflection — assess momentum and recalibrate.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"May 15", label:"May 15", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-3", sub:"Mastery",
+    activities:[
+      {icon:"📖", title:"Module-3: Mastery", desc:"Consolidate your learnings and build your personal action plan.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-3"}]
+  },
+  {
+    date:"May 16", label:"May 16", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-3", sub:"Exclusive Content",
+    activities:[
+      {icon:"🎁", title:"Bonus-3: Relationship Mastery", desc:"Frameworks for building high-quality relationships.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-3"}]
+  },
+  {
+    date:"May 17", label:"May 17", type:"coaching", color:"#06d6a0", icon:"🎙️",
+    title:"Coaching Call (Eve)", sub:"Group Coaching",
+    activities:[
+      {icon:"🎙️", title:"Coaching Call – Evening", desc:"Live group coaching — Week 3 review and deep-dive.", time:"7:00 – 9:00 PM"},
+    ],
+    info:[{icon:"📞", title:"Coaching Calls", desc:"All 6 coaching calls on Sunday 9AM–11AM or 7PM–9PM as per schedule."}]
+  },
+  {
+    date:"May 20", label:"May 20", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-3", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-3", desc:"Three weeks in — celebrate progress and identify gaps.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"May 22", label:"May 22", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-4", sub:"Integration",
+    activities:[
+      {icon:"📖", title:"Module-4: Integration", desc:"Weave all learnings into a cohesive personal system.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-4"}]
+  },
+  {
+    date:"May 23", label:"May 23", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-4", sub:"Exclusive Content",
+    activities:[
+      {icon:"🎁", title:"Bonus-4", desc:"Exclusive bonus content — check Tagmango Portal for details.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-4"}]
+  },
+  {
+    date:"May 27", label:"May 27", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-4", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-4", desc:"End-of-month reflection — Month 1 complete, what did you master?", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"May 29", label:"May 29", type:"qa", color:"#74b9ff", icon:"❓",
+    title:"Q&A -2", sub:"Live Q&A",
+    activities:[
+      {icon:"❓", title:"Q&A Session-2", desc:"Open Q&A with the coaching team.", time:"Weekday – scheduled time"},
+    ],
+    info:[{icon:"📞", title:"Q&A Sessions", desc:"Totally 6 Q&A sessions scheduled (2 per month on Weekday)."}]
+  },
+  {
+    date:"May 29", label:"May 29b", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-5", sub:"Advanced Practice",
+    activities:[
+      {icon:"📖", title:"Module-5: Advanced Practice", desc:"Level-up exercises and advanced implementation strategies.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-5"}]
+  },
+  {
+    date:"May 30", label:"May 30", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-5", sub:"Exclusive Content",
+    activities:[
+      {icon:"🎁", title:"Bonus-5", desc:"Month 1 final bonus — exclusive content on Tagmango Portal.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-5"}]
+  },
+  {
+    date:"May 31", label:"May 31", type:"coaching", color:"#06d6a0", icon:"🎙️",
+    title:"Coaching Call (Mor)", sub:"Morning Group Coaching",
+    activities:[
+      {icon:"🎙️", title:"Coaching Call – Morning", desc:"Month 1 wrap-up coaching session. Celebrate and set Month 2 intentions.", time:"9:00 – 11:00 AM"},
+    ],
+    info:[{icon:"📞", title:"Coaching Calls", desc:"All 6 coaching calls on Sunday 9AM–11AM or 7PM–9PM as per schedule."}]
+  },
+
+  // JUNE 2026
+  {
+    date:"Jun 3", label:"Jun 3", monthLabel:"June 2026", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-5", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-5", desc:"Starting Month 2 — set clear intentions for June.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jun 5", label:"Jun 5", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-6", sub:"Momentum",
+    activities:[
+      {icon:"📖", title:"Module-6: Momentum", desc:"Building unstoppable forward motion in your practice.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-6"}]
+  },
+  {
+    date:"Jun 6", label:"Jun 6", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-6", sub:"Exclusive Content",
+    activities:[
+      {icon:"🎁", title:"Bonus-6", desc:"Exclusive bonus content uploaded to Tagmango Portal.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-6"}]
+  },
+  {
+    date:"Jun 10", label:"Jun 10", type:"qa", color:"#74b9ff", icon:"❓",
+    title:"Q&A -3", sub:"Live Q&A",
+    activities:[
+      {icon:"❓", title:"Q&A Session-3", desc:"Open Q&A with the coaching team.", time:"Weekday – scheduled time"},
+    ],
+    info:[{icon:"📞", title:"Q&A Sessions", desc:"Totally 6 Q&A sessions scheduled (2 per month on Weekday)."}]
+  },
+  {
+    date:"Jun 10", label:"Jun 10b", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-6", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-6", desc:"Week 2 of June — assess and accelerate.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jun 12", label:"Jun 12", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-7", sub:"Elevation",
+    activities:[
+      {icon:"📖", title:"Module-7: Elevation", desc:"Elevating your standards and environment for lasting change.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-7"}]
+  },
+  {
+    date:"Jun 13", label:"Jun 13", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-Special-1", sub:"Special Bonus",
+    activities:[
+      {icon:"🌟", title:"Bonus-Special-1", desc:"Special bonus content — a deeper dive exclusive to committed participants.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-Special-1"}]
+  },
+  {
+    date:"Jun 17", label:"Jun 17", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-7", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-7", desc:"Mid-June — measure growth and double down on what works.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jun 19", label:"Jun 19", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-8", sub:"Mastery Deepened",
+    activities:[
+      {icon:"📖", title:"Module-8: Mastery Deepened", desc:"Advanced application of core principles across all life areas.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-8"}]
+  },
+  {
+    date:"Jun 20", label:"Jun 20", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-Special-2", sub:"Special Bonus",
+    activities:[
+      {icon:"🌟", title:"Bonus-Special-2", desc:"Second special bonus — exclusive strategies for peak performers.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-Special-2"}]
+  },
+  {
+    date:"Jun 21", label:"Jun 21", type:"coaching", color:"#06d6a0", icon:"🎙️",
+    title:"Coaching Call (Eve)", sub:"Group Coaching",
+    activities:[
+      {icon:"🎙️", title:"Coaching Call – Evening", desc:"June mid-point coaching — share breakthroughs and tackle blockers.", time:"7:00 – 9:00 PM"},
+    ],
+    info:[{icon:"📞", title:"Coaching Calls", desc:"All 6 coaching calls on Sunday 9AM–11AM or 7PM–9PM as per schedule."}]
+  },
+  {
+    date:"Jun 24", label:"Jun 24", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-8", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-8", desc:"Final June reflection — prepare for the final stretch.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jun 26", label:"Jun 26", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-9", sub:"Transformation",
+    activities:[
+      {icon:"📖", title:"Module-9: Transformation", desc:"Your identity has shifted — document and anchor the new you.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-9"}]
+  },
+  {
+    date:"Jun 27", label:"Jun 27", type:"bonus", color:"#ffd166", icon:"⭐",
+    title:"Bonus-Special-3", sub:"Special Bonus",
+    activities:[
+      {icon:"🌟", title:"Bonus-Special-3", desc:"Third special bonus — the final piece of the puzzle.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Bonus-Special-3"}]
+  },
+  {
+    date:"Jun 30", label:"Jun 30", type:"qa", color:"#74b9ff", icon:"❓",
+    title:"Q&A -4", sub:"Live Q&A",
+    activities:[
+      {icon:"❓", title:"Q&A Session-4", desc:"Open Q&A with the coaching team — Month 2 wrap-up.", time:"Tuesday – scheduled time"},
+    ],
+    info:[{icon:"📞", title:"Q&A Sessions", desc:"Totally 6 Q&A sessions scheduled (2 per month on Weekday)."}]
+  },
+
+  // JULY 2026
+  {
+    date:"Jul 1", label:"Jul 1", monthLabel:"July 2026", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-9", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-9", desc:"Welcome to Month 3 — the final chapter begins.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jul 3", label:"Jul 3", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-10", sub:"Integration & Flow",
+    activities:[
+      {icon:"📖", title:"Module-10: Integration & Flow", desc:"Bringing everything together into effortless daily flow.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-10"}]
+  },
+  {
+    date:"Jul 5", label:"Jul 5", type:"coaching", color:"#06d6a0", icon:"🎙️",
+    title:"Coaching Call (Mor)", sub:"Morning Group Coaching",
+    activities:[
+      {icon:"🎙️", title:"Coaching Call – Morning", desc:"Final month kick-off — set bold targets for July.", time:"9:00 – 11:00 AM"},
+    ],
+    info:[{icon:"📞", title:"Coaching Calls", desc:"All 6 coaching calls on Sunday 9AM–11AM or 7PM–9PM as per schedule."}]
+  },
+  {
+    date:"Jul 8", label:"Jul 8", type:"qa", color:"#74b9ff", icon:"❓",
+    title:"Q&A -5", sub:"Live Q&A",
+    activities:[
+      {icon:"❓", title:"Q&A Session-5", desc:"Open Q&A with the coaching team.", time:"Wednesday – scheduled time"},
+    ],
+    info:[{icon:"📞", title:"Q&A Sessions", desc:"Totally 6 Q&A sessions scheduled (2 per month on Weekday)."}]
+  },
+  {
+    date:"Jul 8", label:"Jul 8b", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-8", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-8 (July)", desc:"Week 2 momentum check — staying powerful.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jul 10", label:"Jul 10", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-11", sub:"Legacy",
+    activities:[
+      {icon:"📖", title:"Module-11: Legacy", desc:"What mark will you leave? Building for the long term.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-11"}]
+  },
+  {
+    date:"Jul 15", label:"Jul 15", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-9", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-9 (July)", desc:"Past the halfway mark of Month 3 — how far have you come?", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jul 17", label:"Jul 17", type:"module", color:"#ff6b9d", icon:"📚",
+    title:"Module-12", sub:"Completion",
+    activities:[
+      {icon:"📖", title:"Module-12: Completion", desc:"The final module — honour your journey and commit to the next level.", time:"Self-paced"},
+    ],
+    info:[{icon:"💡", title:"Access", desc:"Tagmango Portal → Module-12"}]
+  },
+  {
+    date:"Jul 22", label:"Jul 22", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-10", sub:"Weekly Check-in",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-10", desc:"Penultimate reflection — prepare for the grand finale.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jul 26", label:"Jul 26", type:"coaching", color:"#06d6a0", icon:"🎙️",
+    title:"Coaching Call (Eve)", sub:"Final Group Coaching",
+    activities:[
+      {icon:"🎙️", title:"Coaching Call – Evening (Final)", desc:"The last live group coaching call — celebrate, share, inspire.", time:"7:00 – 9:00 PM"},
+    ],
+    info:[{icon:"📞", title:"Coaching Calls", desc:"All 6 coaching calls on Sunday 9AM–11AM or 7PM–9PM as per schedule."}]
+  },
+  {
+    date:"Jul 29", label:"Jul 29", type:"reflection", color:"#a78bfa", icon:"🪞",
+    title:"Weekly Reflection-11", sub:"Final Reflection",
+    activities:[
+      {icon:"✍️", title:"Weekly Reflection-11", desc:"The final weekly reflection — capture your complete transformation.", time:"Wednesday"},
+    ],
+    info:[]
+  },
+  {
+    date:"Jul 30", label:"Jul 30", type:"qa", color:"#74b9ff", icon:"❓",
+    title:"Q&A -6", sub:"Final Q&A",
+    activities:[
+      {icon:"❓", title:"Q&A Session-6 (Final)", desc:"The closing Q&A — ask anything before the program ends.", time:"Thursday – scheduled time"},
+    ],
+    info:[{icon:"📞", title:"Q&A Sessions", desc:"Totally 6 Q&A sessions scheduled (2 per month on Weekday)."}]
+  },
+];
+
+// ── ROAD PATH BUILDER ────────────────────────────────────────
+// Canvas height = 100px top padding + N milestones * 70px spacing + 60px bottom
+const SPACING = 70;
+const TOP_PAD = 80;
+const CANVAS_W = 360;
+const CANVAS_H = TOP_PAD + MILESTONES.length * SPACING + 80;
+
+function buildRoadPath() {
+  const points = [];
+  for (let i = 0; i < MILESTONES.length; i++) {
+    const y = TOP_PAD + i * SPACING;
+    const x = (i % 2 === 0) ? 90 : 270;
+    points.push({x, y});
+  }
+  // Build smooth bezier path
+  let d = `M ${points[0].x} ${TOP_PAD - 40}`;
+  points.forEach((p, i) => {
+    if (i === 0) {
+      d += ` C ${p.x} ${p.y - 30}, ${p.x} ${p.y - 10}, ${p.x} ${p.y}`;
+    } else {
+      const prev = points[i-1];
+      const cx1 = prev.x;
+      const cy1 = prev.y + SPACING * 0.5;
+      const cx2 = p.x;
+      const cy2 = p.y - SPACING * 0.5;
+      d += ` C ${cx1} ${cy1}, ${cx2} ${cy2}, ${p.x} ${p.y}`;
+    }
+  });
+  const last = points[points.length - 1];
+  d += ` L ${last.x} ${CANVAS_H - 20}`;
+  return {d, points};
+}
+
+function renderRoadmap() {
+  const {d, points} = buildRoadPath();
+
+  // Set SVG viewBox
+  const svg = document.getElementById('rmSvg');
+  svg.setAttribute('viewBox', `0 0 ${CANVAS_W} ${CANVAS_H}`);
+
+  // Set canvas height
+  const canvas = document.getElementById('rmCanvas');
+  canvas.style.height = CANVAS_H + 'px';
+
+  document.getElementById('roadPath').setAttribute('d', d);
+  document.getElementById('dashPath').setAttribute('d', d);
+
+  const wrap = document.getElementById('milestones');
+  wrap.innerHTML = '';
+
+  // Month labels
+  let lastMonth = '';
+
+  MILESTONES.forEach((m, i) => {
+    const p = points[i];
+    const side = (i % 2 === 0) ? 'left' : 'right';
+
+    // Month divider label
+    if (m.monthLabel && m.monthLabel !== lastMonth) {
+      lastMonth = m.monthLabel;
+      const monthEl = document.createElement('div');
+      monthEl.className = 'month-divider';
+      monthEl.style.top = (p.y / CANVAS_H * 100) + '%';
+      monthEl.style.left = '50%';
+      monthEl.textContent = m.monthLabel;
+      wrap.appendChild(monthEl);
+    }
+
+    const el = document.createElement('div');
+    el.className = `ms ${side}`;
+    el.style.left = (p.x / CANVAS_W * 100) + '%';
+    el.style.top  = (p.y / CANVAS_H * 100) + '%';
+
+    // Short date display
+    const parts = m.date.split(' ');
+    const dayNum = parts[1];
+    const mon = parts[0];
+
+    el.innerHTML = `
+      <div class="ms-circle" style="background:linear-gradient(135deg,${m.color}dd,${m.color}88);border-color:${m.color}66;">
+        <span class="ms-day">${dayNum}</span>
+        <span class="ms-mon">${mon}</span>
+      </div>
+      <div class="ms-arm"></div>
+      <div class="ms-label" style="border-color:${m.color}44;">${m.title}</div>
+    `;
+    el.onclick = () => {
+      playClick();
+      showDetail(m);
+    };
+    wrap.appendChild(el);
+  });
+}
+
+function playClick() {
+  try {
+    const audio = document.getElementById('clickSound');
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  } catch(e) {}
+}
+
+function showDetail(m) {
+  document.getElementById('rm-view').classList.add('hidden');
+  const dv = document.getElementById('dt-view');
+  dv.classList.remove('hidden');
+  dv.scrollTop = 0;
+
+  document.getElementById('dtTopTitle').textContent = m.title;
+
+  document.getElementById('dtHero').innerHTML = `
+    <span class="dt-icon">${m.icon}</span>
+    <div class="dt-badge">
+      <div class="dt-badge-dot" style="background:${m.color}"></div>
+      ${m.type.charAt(0).toUpperCase() + m.type.slice(1)}
+    </div>
+    <div class="dt-h2" style="color:${m.color}">${m.title}</div>
+    <div class="dt-date">📅 ${m.date}, 2026 &nbsp;·&nbsp; ${m.sub}</div>
+  `;
+
+  let html = '';
+  if (m.activities.length) {
+    html += `<div class="dt-section"><div class="dt-section-label">Today's Activities</div><div class="act-list">`;
+    m.activities.forEach(a => {
+      html += `
+        <div class="act-card" style="border-color:${m.color}33;--accent:${m.color};">
+          <span class="act-icon">${a.icon}</span>
+          <div class="act-title">${a.title}</div>
+          <div class="act-desc">${a.desc}</div>
+          ${a.time ? `<div class="act-time" style="color:${m.color}">⏰ ${a.time}</div>` : ''}
+        </div>`;
+    });
+    html += `</div></div>`;
+  }
+  if (m.info.length) {
+    html += `<div class="dt-section"><div class="dt-section-label">Notes</div>`;
+    m.info.forEach(inf => {
+      html += `
+        <div class="info-card" style="border-color:${m.color}33;">
+          <div class="info-card-icon">${inf.icon}</div>
+          <div><h4>${inf.title}</h4><p>${inf.desc}</p></div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+  document.getElementById('dtBody').innerHTML = html;
+}
+
+function goBack() {
+  document.getElementById('dt-view').classList.add('hidden');
+  document.getElementById('rm-view').classList.remove('hidden');
+}
+
+renderRoadmap();
+</script>
+</body>
+</html>
